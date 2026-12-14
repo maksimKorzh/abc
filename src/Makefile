@@ -6,4 +6,4 @@ else
 endif
 
 all:
-	gcc -Ofast -flto *.c -o $(BIN)
+	gcc -O3 -fexpensive-optimizations -flto *.c -o $(BIN)

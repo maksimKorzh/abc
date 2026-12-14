@@ -200,44 +200,44 @@ else if (game_phase == ENDGAME) score = score_endgame;</code></pre>
             <h4>Scoring Moves</h4>
             <pre><code>// Score urgency for move ordering
 int score_move(int move) {
-    if (pv_table[0][ply] == move) return 20000;
+    if (pv_table[0][ply] == move) return 200000;
     int score = mvv_lva[board[get_move_source(move)]][board[get_move_target(move)]];         
-    if (get_move_capture(move)) score += 10000;
+    if (get_move_capture(move)) score += 100000;
     else {
-        if (killer_moves[0][ply] == move) score = 9000;
-        else if (killer_moves[1][ply] == move) score = 8000;
-        else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 7000;
+        if (killer_moves[0][ply] == move) score = 90000;
+        else if (killer_moves[1][ply] == move) score = 80000;
+        else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 70000;
     } return score;
 }</code></pre>
             <p>The function assigns a numerical score to a move. A higher score means that ABC considers the move more urgent and therefore wants to search it earlier.</p>
             <p>The first check gives the highest possible priority to the current <strong>principal variation</strong> move:</p>
-            <pre><code>if (pv_table[0][ply] == move) return 20000;</code></pre>
-            <p>If the move matches the move stored in the principal variation at the current search ply, ABC immediately gives it a score of <code>20000</code>. The PV represents the line that the search currently considers best, so trying that move first is usually a very good bet.</p>
+            <pre><code>if (pv_table[0][ply] == move) return 200000;</code></pre>
+            <p>If the move matches the move stored in the principal variation at the current search ply, ABC immediately gives it a score of <code>200000</code>. The PV represents the line that the search currently considers best, so trying that move first is usually a very good bet.</p>
             <h4>Captures and MVV-LVA</h4>
             <p>For other moves, ABC starts with the <strong>MVV-LVA</strong> score:</p>
             <pre><code>int score = mvv_lva[board[get_move_source(move)]][board[get_move_target(move)]];</code></pre>
             <p>MVV-LVA stands for <em>Most Valuable Victim - Least Valuable Attacker</em>. It gives captures a priority based on the value of the captured piece and the value of the attacking piece.</p>
             <p>Captures then receive an additional bonus:</p>
-            <pre><code>if (get_move_capture(move)) score += 10000;</code></pre>
+            <pre><code>if (get_move_capture(move)) score += 100000;</code></pre>
             <p>This ensures that captures are normally searched before ordinary quiet moves. The exact MVV-LVA value then determines the ordering between captures.</p>
             <h4>Killer Moves</h4>
             <p>Quiet moves are handled differently. If a move is not a capture, ABC checks whether it is one of the two <strong>killer moves</strong> stored for the current search ply.</p>
-            <pre><code>if (killer_moves[0][ply] == move) score = 9000;
-else if (killer_moves[1][ply] == move) score = 8000;</code></pre>
+            <pre><code>if (killer_moves[0][ply] == move) score = 90000;
+else if (killer_moves[1][ply] == move) score = 80000;</code></pre>
             <p>A killer move is a quiet move that previously caused a strong alpha-beta cutoff at the same depth of the search. The idea is simple: if a quiet move was powerful enough to cause a cutoff before, it is worth trying early again.</p>
             <p>ABC keeps two killer moves for each ply and gives the first one a higher priority than the second.</p>
             <h4>History Heuristic</h4>
             <p>If the move is neither a capture nor a killer move, ABC falls back to the <strong>history heuristic</strong>:</p>
-            <pre><code>else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 7000;</code></pre>
+            <pre><code>else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 70000;</code></pre>
             <p>The history table records how successful particular quiet moves have been during previous searches. Moves with a stronger history score are therefore searched earlier.</p>
-            <p>The <code>7000</code> offset places ordinary history moves below killer moves while still keeping them above the base range of ordinary move scores.</p>
+            <p>The <code>70000</code> offset places ordinary history moves below killer moves while still keeping them above the base range of ordinary move scores.</p>
             <h4>The Priority Hierarchy</h4>
             <p>Putting the rules together, ABC effectively establishes this ordering:</p>
-            <pre><code>Principal variation move      20000
-Captures                      10000 + MVV-LVA
-First killer move             9000
-Second killer move            8000
-History moves                 7000 + history score</code></pre>
+            <pre><code>Principal variation move      200000
+Captures                      100000 + MVV-LVA
+First killer move             90000
+Second killer move            80000
+History moves                 70000 + history score</code></pre>
             <p>This hierarchy gives the search a strong preference for moves that are likely to produce useful cutoffs. The exact values are not chess knowledge by themselves; they are simply arranged so that the different heuristics can be compared numerically.</p>
             <h4>Sorting the Move List</h4>
             <p>Once every move has a score, ABC sorts the move list from highest urgency to lowest.</p>
@@ -410,7 +410,7 @@ for (int count = 0; count &lt; moves-&gt;count; count++) {
             <h4>Checkmate and Stalemate</h4>
             <pre><code>// Checkmate / Stalemate detection
 if (!legal_moves) {
-    if (in_check) return -49000 + ply;
+    if (in_check) return -490000 + ply;
     else return 0;
 } return alpha;</code></pre>
             <p>After all generated moves have been examined, ABC checks whether any legal move existed. If there were none and the king is in check, the position is checkmate and a large negative score is returned. The <code>ply</code> adjustment makes a mate found sooner preferable to an equally scored mate found deeper in the tree.</p>
@@ -442,13 +442,13 @@ for (int current_depth = 1; current_depth &lt;= depth; current_depth++) {
     if (stopped == 1) break;</code></pre>
             <p>ABC does not immediately search to the requested depth. Instead, it uses <strong>iterative deepening</strong>: first depth 1, then depth 2, then depth 3, and so on until the requested depth is reached or the search is stopped.</p>
             <p>This gives the engine a useful result even when it cannot finish the deepest search. Every completed iteration has produced a complete principal variation, while deeper iterations can use the information from previous iterations for move ordering.</p>
-            <p>The search uses the full numerical window from <code>-50000</code> to <code>50000</code>. These values represent the practical search limits of ABC, with mate scores handled separately around <code>±49000</code>.</p>
+            <p>The search uses the full numerical window from <code>-50000</code> to <code>50000</code>. These values represent the practical search limits of ABC, with mate scores handled separately around <code>±490000</code>.</p>
             <h4>Reporting Search Information</h4>
             <pre><code>// Output UCI info
-if (score &gt; -49000 &amp;&amp; score &lt; -48000)
-    printf("info score mate %d depth %d nodes %lld time %d pv ", -(score + 49000) / 2 - 1, current_depth, nodes, get_time_ms() - start);
-else if (score &gt; 48000 &amp;&amp; score &lt; 49000)
-    printf("info score mate %d depth %d nodes %lld time %d pv ", (49000 - score) / 2 + 1, current_depth, nodes, get_time_ms() - start);
+if (score &gt; -490000 &amp;&amp; score &lt; -480000)
+    printf("info score mate %d depth %d nodes %lld time %d pv ", -(score + 490000) / 2 - 1, current_depth, nodes, get_time_ms() - start);
+else if (score &gt; 480000 &amp;&amp; score &lt; 490000)
+    printf("info score mate %d depth %d nodes %lld time %d pv ", (490000 - score) / 2 + 1, current_depth, nodes, get_time_ms() - start);
 else printf("info score cp %d depth %d nodes %lld time %d pv ", score, current_depth, nodes, get_time_ms() - start);</code></pre>
             <p>After every completed iteration, ABC reports the result using the UCI <code>info</code> format. A normal evaluation is reported as centipawns with <code>score cp</code>. Scores close to the mate range are converted into a mate distance and reported with <code>score mate</code>.</p>
             <p>The engine also reports the completed search depth, number of nodes searched, elapsed time, and principal variation. This information allows a UCI chess interface to display what the engine is currently thinking about.</p>

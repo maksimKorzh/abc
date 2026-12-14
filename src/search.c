@@ -21,8 +21,8 @@ int evaluate_position()
             int piece = board[square];
             score_opening += material_score[OPENING][piece];
             score_endgame += material_score[ENDGAME][piece];
-			switch(piece) {
-				case WK:
+            switch(piece) {
+                case WK:
                     score_opening += positional_score[OPENING][KING][square];
                     score_endgame += positional_score[ENDGAME][KING][square];
                     break;
@@ -30,17 +30,17 @@ int evaluate_position()
                     score_opening += positional_score[OPENING][PAWN][square];
                     score_endgame += positional_score[ENDGAME][PAWN][square];
                     break;
-				case WN:
+                case WN:
                     score_opening += positional_score[OPENING][KNIGHT][square];
                     score_endgame += positional_score[ENDGAME][KNIGHT][square];
                     knights++;
                     break;
-				case WB:
+                case WB:
                     score_opening += positional_score[OPENING][BISHOP][square];
                     score_endgame += positional_score[ENDGAME][BISHOP][square];
                     bishops++;
                     break;
-				case WR:
+                case WR:
                     score_opening += positional_score[OPENING][ROOK][square];
                     score_endgame += positional_score[ENDGAME][ROOK][square];
                     rooks++;
@@ -58,17 +58,17 @@ int evaluate_position()
                     score_opening -= positional_score[OPENING][PAWN][mirror_score[square]];
                     score_endgame -= positional_score[ENDGAME][PAWN][mirror_score[square]];
                     break;
-				case BN:
+                case BN:
                     score_opening -= positional_score[OPENING][KNIGHT][mirror_score[square]];
                     score_endgame -= positional_score[ENDGAME][KNIGHT][mirror_score[square]];
                     knights++;
                     break;
-				case BB:
+                case BB:
                     score_opening -= positional_score[OPENING][BISHOP][mirror_score[square]];
                     score_endgame -= positional_score[ENDGAME][BISHOP][mirror_score[square]];
                     bishops++;
                     break;
-				case BR:
+                case BR:
                     score_opening -= positional_score[OPENING][ROOK][mirror_score[square]];
                     score_endgame -= positional_score[ENDGAME][ROOK][mirror_score[square]];
                     rooks++;
@@ -79,7 +79,7 @@ int evaluate_position()
                     score_endgame -= positional_score[ENDGAME][QUEEN][mirror_score[square]];
                     queens++;
                     break;
-			}
+            }
         }
     }
     
@@ -105,13 +105,13 @@ int evaluate_position()
 
 // Score urgency for move ordering
 int score_move(int move) {
-    if (pv_table[0][ply] == move) return 20000;
+    if (pv_table[0][ply] == move) return 200000;
     int score = mvv_lva[board[get_move_source(move)]][board[get_move_target(move)]];         
-    if (get_move_capture(move)) score += 10000;
+    if (get_move_capture(move)) score += 100000;
     else {
-        if (killer_moves[0][ply] == move) score = 9000;
-        else if (killer_moves[1][ply] == move) score = 8000;
-        else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 7000;
+        if (killer_moves[0][ply] == move) score = 90000;
+        else if (killer_moves[1][ply] == move) score = 80000;
+        else score = history_moves[board[get_move_source(move)]][get_move_target(move)] + 70000;
     } return score;
 }
 
@@ -221,9 +221,9 @@ int negamax_search(int alpha, int beta, int depth) {
         if (score > alpha) {
             history_moves[board[get_move_source(move)]][get_move_target(move)] += depth;
             alpha = score;
-			pv_table[ply][ply] = move;
-			for (int i = ply + 1; i < pv_length[ply + 1]; i++) pv_table[ply][i] = pv_table[ply + 1][i];
-			pv_length[ply] = pv_length[ply + 1];
+            pv_table[ply][ply] = move;
+            for (int i = ply + 1; i < pv_length[ply + 1]; i++) pv_table[ply][i] = pv_table[ply + 1][i];
+            pv_length[ply] = pv_length[ply + 1];
             if (score >= beta) {
                 killer_moves[1][ply] = killer_moves[0][ply];
                 killer_moves[0][ply] = move;
@@ -255,7 +255,7 @@ int search_position(int depth)
     // Iterative deepening
     for (int current_depth = 1; current_depth <= depth; current_depth++) {    
         // Search position with current depth
-	    int score = negamax_search(-50000, 50000, current_depth);
+        int score = negamax_search(-50000, 50000, current_depth);
         if (stopped == 1) break;
         
         // Output UCI info
@@ -273,7 +273,7 @@ int search_position(int depth)
         } printf("\n"); fflush(stdout);
     }
 
-	// print best move
+    // print best move
     int move = pv_table[0][0];
     printf("bestmove ");
     print_move(get_move_source(move), get_move_target(move), get_move_promoted(move));
